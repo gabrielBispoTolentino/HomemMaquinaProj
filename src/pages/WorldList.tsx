@@ -5,7 +5,7 @@ import { VOLUME_KINDS, type VolumeKind } from "../lib/volumeKinds";
 import { createWorld, loadWorlds, type WorldItem } from "../lib/worlds";
 import "./CSS/WorldList.css";
 import { confirmAction } from "./Dialogs.tsx";
-import { useStudy } from "./StudyDialogs.tsx";
+import { answerQuestionnaire, useStudy } from "./StudyDialogs.tsx";
 
 type LoggedUser = {
   id: number;
@@ -201,6 +201,9 @@ export default function WorldList({ user, onLogout, onOpenWorld }: WorldListProp
             onClick={() => openStudyDialog({ kind: studyCode ? "panel" : "consent" })}
           >
             {studyCode ? "Abrir" : "Participar"}
+          </button>
+          <button type="button" className="world-list__sync-link" onClick={answerQuestionnaire}>
+            Questionário
           </button>
         </div>
       )}

@@ -38,7 +38,9 @@ export type StudyDialog =
   | { kind: "consent"; intro?: boolean }
   | { kind: "panel" }
   | { kind: "esm"; trigger: EsmTrigger; context: StudyContext }
-  | { kind: "sam"; moment: SamMoment; context: StudyContext };
+  | { kind: "sam"; moment: SamMoment; context: StudyContext }
+  // The session questionnaire (src/assets/questionario.html), answered in a window and sent by the form itself.
+  | { kind: "form" };
 
 type Enrolment = {
   participant: string;

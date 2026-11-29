@@ -174,6 +174,10 @@ export default function HelpView({ features, headStart, onOpenSettings }: HelpVi
                 Antes e depois das tarefas, marque como se sente em “Estudo de usabilidade”, na lista de volumes. Lá
                 também ficam o seu código, a exportação das respostas e a saída do estudo.
               </li>
+              <li>
+                Depois de cada sessão de uso, responda o questionário em “Questionário”, na lista de volumes: ele pede o
+                seu nome, o que você fez e como se sentiu.
+              </li>
               <li>Só as respostas vão para o estudo, com o seu código de participante; nada do que você escreve.</li>
             </ul>
           </section>

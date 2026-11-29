@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, net } = require('electron');
+const { app, BrowserWindow, ipcMain, net, shell } = require('electron');
+const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -44,6 +45,17 @@ ipcMain.handle('install-update', async (_event, url) => {
   await fs.promises.writeFile(installer, Buffer.from(await response.arrayBuffer()));
   spawn(installer, ['/S', '--updated', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
   app.quit();
+});
+
+// The study's questionnaire (src/assets/questionario.html, built into dist/ with a hashed name) opens in the system
+// browser. dist/ may be inside app.asar, where the browser can't reach, so a copy goes to the temp folder, with the
+// app's version on the <html> tag (a ?query on a file link is lost on the way to the browser).
+ipcMain.handle('open-questionnaire', async (_event, file) => {
+  if (typeof file !== 'string' || !/^questionario(-[a-z0-9]+)?\.html$/.test(file)) throw new Error('Questionário inválido.');
+  const html = await fs.promises.readFile(path.join(__dirname, 'dist', file), 'utf8');
+  const copy = path.join(app.getPath('temp'), 'archivist-questionario.html');
+  await fs.promises.writeFile(copy, html.replace('<html lang="pt-BR">', `<html lang="pt-BR" data-app="${app.getVersion()}">`));
+  await shell.openExternal(pathToFileURL(copy).href);
 });
 
 app.whenReady().then(createWindow);

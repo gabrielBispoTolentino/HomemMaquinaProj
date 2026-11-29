@@ -17,6 +17,21 @@
   width: min(100%, 34rem);
 }
 
+/* The questionnaire's window: as tall as the screen, the form's own page filling it. */
+.study--frame {
+  width: min(100%, 46rem);
+  height: calc(100dvh - 2rem);
+}
+
+.study__frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #13212a;
+}
+
 .study__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -403,6 +418,10 @@
   .study {
     max-height: calc(100dvh - 1rem);
     padding: 1rem 0.75rem 0.75rem;
+  }
+
+  .study--frame {
+    height: calc(100dvh - 1rem);
   }
 }
 

@@ -20,6 +20,12 @@ if (versionArg) {
   };
 }
 
+// The study's questionnaire opens in the system browser (see main.cjs and src/lib/questionnaire.ts).
+{
+  const { ipcRenderer } = require('electron');
+  window.__QUESTIONARIO__ = { open: file => ipcRenderer.invoke('open-questionnaire', file) };
+}
+
 // The local database file (see src/lib/db.ts). main.cjs passes its path, inside the app's user data folder.
 const dbArg = process.argv.find(arg => arg.startsWith('--archivist-db='));
 const db = new DatabaseSync(dbArg.slice('--archivist-db='.length));

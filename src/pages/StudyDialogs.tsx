@@ -25,6 +25,7 @@ import {
   type SamMoment,
   type StudyContext,
 } from "../lib/study";
+import { openQuestionnaire, QUESTIONNAIRE_URL } from "../lib/questionnaire";
 import "./CSS/Dialogs.css";
 import "./CSS/Study.css";
 import { confirmAction, notify } from "./Dialogs.tsx";
@@ -43,6 +44,7 @@ export function StudyHost() {
   if (!dialog) return null;
   if (dialog.kind === "consent") return dialog.intro ? <IntroDialog /> : <ConsentDialog />;
   if (dialog.kind === "panel") return <StudyPanel />;
+  if (dialog.kind === "form") return <QuestionnaireDialog />;
   if (dialog.kind === "esm") return <EsmDialog trigger={dialog.trigger} context={dialog.context} />;
   return <SamDialog moment={dialog.moment} context={dialog.context} />;
 }
@@ -57,7 +59,21 @@ export function closeStudyDialogAsCancel() {
 }
 
 // An index card over the screen, like a confirmation, that keeps Tab inside and closes on Esc.
-function StudyCard({ title, labelId, onCancel, children, wide }: { title: ReactNode; labelId: string; onCancel: () => void; children: ReactNode; wide?: boolean }) {
+function StudyCard({
+  title,
+  labelId,
+  onCancel,
+  children,
+  wide,
+  frame,
+}: {
+  title: ReactNode;
+  labelId: string;
+  onCancel: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  frame?: boolean;
+}) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -71,7 +87,7 @@ function StudyCard({ title, labelId, onCancel, children, wide }: { title: ReactN
     <div className="dialog-backdrop study-backdrop">
       <section
         ref={ref}
-        className={`dialog study${wide ? " study--wide" : ""}`}
+        className={`dialog study${wide ? " study--wide" : ""}${frame ? " study--frame" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelId}
@@ -81,7 +97,7 @@ function StudyCard({ title, labelId, onCancel, children, wide }: { title: ReactN
             onCancel();
           } else if (event.key === "Tab") {
             // Tab goes round the card's own controls: from the last back to the first, and the other way.
-            const stops = Array.from(ref.current?.querySelectorAll<HTMLElement>("input, textarea, button:not(:disabled)") ?? []);
+            const stops = Array.from(ref.current?.querySelectorAll<HTMLElement>("input, textarea, button:not(:disabled), iframe") ?? []);
             const first = stops[0];
             const last = stops[stops.length - 1];
             const active = document.activeElement;
@@ -321,6 +337,9 @@ function StudyPanel() {
         <button type="button" className="study__action" onClick={() => openStudyDialog({ kind: "esm", trigger: "manual", context: { view: "volumes" } })}>
           Contar como foi agora
         </button>
+        <button type="button" className="study__action" onClick={answerQuestionnaire}>
+          Responder o questionário
+        </button>
         <button type="button" className="study__action" onClick={exportAnswers} disabled={!count}>
           {Capacitor.isNativePlatform() ? "Copiar respostas (CSV)" : "Baixar respostas (CSV)"}
         </button>
@@ -338,6 +357,52 @@ function StudyPanel() {
           Sair do estudo
         </button>
         <button type="button" className="dialog__button dialog__button--confirm" onClick={closeStudyDialog} data-autofocus>
+          Fechar
+        </button>
+      </div>
+    </StudyCard>
+  );
+}
+
+// "Questionário" on the volume list and in the panel: the browser, or a window where there's none to hand it to.
+export async function answerQuestionnaire() {
+  try {
+    if ((await openQuestionnaire()) === "browser") {
+      closeStudyDialog();
+      notify("Questionário aberto no navegador.");
+    }
+  } catch {
+    openStudyDialog({ kind: "form" });
+  }
+}
+
+// The questionnaire ---------------------------------------------------------------------------------------------
+
+// The study's questionnaire in a window over the app, where it can't go to the browser (a phone offline, a blocked
+// pop-up; see questionnaire.ts).
+// The page sends its answers to Supabase itself; the window closes when the page asks (Esc inside the frame).
+function QuestionnaireDialog() {
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source === frame.current?.contentWindow && event.data === "archivist-questionario:fechar") closeStudyDialog();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  return (
+    <StudyCard title="Questionário" labelId="study-form-title" onCancel={closeStudyDialog} frame>
+      <iframe
+        ref={frame}
+        className="study__frame"
+        src={QUESTIONNAIRE_URL}
+        title="Questionário do estudo"
+        data-autofocus
+      />
+      <div className="dialog__actions">
+        <button type="button" className="dialog__button" onClick={closeStudyDialog}>
           Fechar
         </button>
       </div>
