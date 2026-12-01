@@ -21,6 +21,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .env.test.local
 .env.production.local
 .env.local
+# secret key used only by scripts/relatorio.cjs (never put it in .env, which ships in the installer)
+.env.relatorio
 
 # caches
 .eslintcache
@@ -41,3 +43,8 @@ release
 android/keystore.properties
 *.jks
 *.keystore
+
+# study reports (contain testers' answers and, with --nomes, names)
+relatorios/
+# CSV exports of the study tables from the Supabase dashboard (feed for bun run relatorio)
+*_rows.csv
